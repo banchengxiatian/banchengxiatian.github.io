@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<title>新年祝福 · 好运连连</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; width: 100%; overflow: hidden; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    background: radial-gradient(ellipse at 50% 0%, #a31616 0%, #6d0c0c 52%, #3a0404 100%);
+    color: #ffe9b0;
+    -webkit-user-select: none; user-select: none;
+  }
+
+  .header {
+    position: fixed; top: calc(20px + env(safe-area-inset-top)); left: 0; right: 0;
+    text-align: center; z-index: 3; pointer-events: none;
+  }
+  .header h1 {
+    font-size: clamp(30px, 9vw, 56px); font-weight: 900; letter-spacing: 0.06em;
+    background: linear-gradient(180deg, #fff6d8 0%, #ffd86b 55%, #f7a531 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+    text-shadow: 0 0 30px rgba(255, 200, 80, 0.3);
+  }
+  .header p {
+    margin-top: 8px; font-size: clamp(13px, 3.6vw, 17px);
+    color: #ffd9a0; letter-spacing: 0.25em; opacity: 0.9;
+  }
+
+  .blessing {
+    position: fixed; top: 100%; left: 0;
+    white-space: nowrap; font-weight: 700; pointer-events: none; z-index: 2;
+    text-shadow: 0 0 14px rgba(255, 200, 90, 0.4), 0 1px 5px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    animation-name: rise; animation-timing-function: linear; animation-fill-mode: forwards;
+  }
+  @keyframes rise {
+    0%   { opacity: 0; transform: translateY(0) translateX(0) rotate(0deg) scale(0.7); }
+    8%   { opacity: 1; transform: translateY(-7vh) rotate(0deg) scale(1); }
+    92%  { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-112vh) translateX(var(--dx)) rotate(var(--rot)) scale(1.06); }
+  }
+
+  .hint {
+    position: fixed; left: 0; right: 0; bottom: calc(16px + env(safe-area-inset-bottom));
+    text-align: center; font-size: 13px; color: #ffd9a0; opacity: 0.85;
+    letter-spacing: 0.15em; z-index: 3; pointer-events: none;
+    animation: blink 2.6s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100% { opacity: 0.5; } 50% { opacity: 1; } }
+</style>
+</head>
+<body>
+  <div class="header">
+    <h1>新年快乐</h1>
+    <p>愿你新年 · 万般皆好</p>
+  </div>
+
+  <div class="hint">点按屏幕 · 祝福加倍</div>
+
+<script>
+(function () {
+  var BLESSINGS = [
+    '新年快乐','万事如意','心想事成','平安喜乐','财源广进','阖家欢乐','幸福安康',
+    '岁岁平安','步步高升','恭喜发财','笑口常开','顺遂如意','大吉大利','前程似锦',
+    '福气满满','好运连连','身体健康','学业有成','事业有成','蒸蒸日上','龙马精神',
+    '吉祥如意','五福临门','招财进宝','鸿运当头','喜气洋洋','万象更新','皆得所愿',
+    '平安顺遂','财源滚滚','幸福美满','长乐未央','岁岁欢愉','万事胜意','百事顺遂',
+    '金玉满堂','花好月圆','春风得意','鹏程万里','一帆风顺','福寿安康','好运相伴',
+    '喜乐安康','阖家幸福','吉祥安康','福星高照','年年有余','团团圆圆','幸福长久'
+  ];
+  var COLORS = ['#ffe9b0','#ffd86b','#fff6d8','#ffc96b','#ffd0a0','#ffb35c','#ffe08a','#ff9d5c'];
+  var W = window.innerWidth;
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function pick(arr) { return arr[(Math.random() * arr.length) | 0]; }
+
+  function spawn(initial) {
+    var el = document.createElement('div');
+    el.className = 'blessing';
+    el.textContent = pick(BLESSINGS);
+    var dur = rand(6, 11);
+    var delay = initial ? -Math.random() * dur : 0;
+    var size = rand(17, 40);
+    el.style.left = rand(2, 100 - Math.max(14, el.textContent.length * size * 0.62)) + '%';
+    el.style.fontSize = size + 'px';
+    el.style.color = pick(COLORS);
+    el.style.setProperty('--dx', rand(-9, 9) + 'vw');
+    el.style.setProperty('--rot', rand(-14, 14) + 'deg');
+    el.style.animationDuration = dur + 's';
+    el.style.animationDelay = delay + 's';
+    document.body.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, (dur + Math.abs(delay)) * 1000 + 120);
+  }
+
+  // 首屏先铺满一批（用负延迟让它们分布在不同高度）
+  for (var i = 0; i < 14; i++) spawn(true);
+
+  // 之后持续不断冒出新祝福
+  setInterval(function () { spawn(false); }, 620);
+
+  // 偶尔一次冒出两三条，更热闹
+  setInterval(function () {
+    spawn(false);
+    setTimeout(function () { spawn(false); }, 180);
+    if (Math.random() < 0.4) setTimeout(function () { spawn(false); }, 360);
+  }, 2600);
+
+  // 点按屏幕：在该位置附近加一批祝福
+  function burst(e) {
+    var x, y;
+    if (e.touches) { x = e.touches[0].clientX; y = e.touches[0].clientY; }
+    else { x = e.clientX; y = e.clientY; }
+    for (var i = 0; i < 6; i++) {
+      (function (i) {
+        setTimeout(function () {
+          var el = document.createElement('div');
+          el.className = 'blessing';
+          el.textContent = pick(BLESSINGS);
+          var dur = rand(5, 8);
+          el.style.left = Math.max(1, Math.min(85, (x / W) * 100 + rand(-10, 10))) + '%';
+          el.style.fontSize = rand(18, 34) + 'px';
+          el.style.color = pick(COLORS);
+          el.style.setProperty('--dx', rand(-10, 10) + 'vw');
+          el.style.setProperty('--rot', rand(-18, 18) + 'deg');
+          el.style.animationDuration = dur + 's';
+          document.body.appendChild(el);
+          setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, dur * 1000 + 120);
+        }, i * 70);
+      })(i);
+    }
+  }
+  document.addEventListener('touchstart', burst, { passive: true });
+  document.addEventListener('click', burst);
+})();
+</script>
+</body>
+</html>
