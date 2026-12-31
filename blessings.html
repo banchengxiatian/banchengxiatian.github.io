@@ -79,18 +79,31 @@
   function rand(a, b) { return a + Math.random() * (b - a); }
   function pick(arr) { return arr[(Math.random() * arr.length) | 0]; }
 
+  var LANES = 8;   // 屏幕横向均分成 8 个分区，轮流使用
+  var lane = 0;
+  function nextLeft(textW) {
+    var slot = 100 / LANES;
+    var base = (lane % LANES) * slot;
+    lane++;
+    var maxLeft = Math.max(2, 96 - textW);   // 保证整条祝福都在屏幕内
+    if (base > maxLeft) base = maxLeft;
+    var room = Math.max(0, Math.min(slot, maxLeft - base));
+    return Math.max(1, base + rand(0, room));
+  }
+
   function spawn(initial) {
     var el = document.createElement('div');
     el.className = 'blessing';
     el.textContent = pick(BLESSINGS);
-    var dur = rand(6, 11);
+    var dur = rand(7, 10);
     var delay = initial ? -Math.random() * dur : 0;
-    var size = rand(17, 40);
-    el.style.left = rand(2, 100 - Math.max(14, el.textContent.length * size * 0.62)) + '%';
+    var size = rand(18, 34);
+    var textW = el.textContent.length * size / W * 100;  // 文字占屏宽的百分比
+    el.style.left = nextLeft(textW) + '%';
     el.style.fontSize = size + 'px';
     el.style.color = pick(COLORS);
-    el.style.setProperty('--dx', rand(-9, 9) + 'vw');
-    el.style.setProperty('--rot', rand(-14, 14) + 'deg');
+    el.style.setProperty('--dx', rand(-6, 6) + 'vw');
+    el.style.setProperty('--rot', rand(-10, 10) + 'deg');
     el.style.animationDuration = dur + 's';
     el.style.animationDelay = delay + 's';
     document.body.appendChild(el);
@@ -98,17 +111,13 @@
   }
 
   // 首屏先铺满一批（用负延迟让它们分布在不同高度）
-  for (var i = 0; i < 14; i++) spawn(true);
+  for (var i = 0; i < 16; i++) spawn(true);
 
-  // 之后持续不断冒出新祝福
-  setInterval(function () { spawn(false); }, 620);
+  // 固定节奏持续冒出，分布更均匀
+  setInterval(function () { spawn(false); }, 650);
 
-  // 偶尔一次冒出两三条，更热闹
-  setInterval(function () {
-    spawn(false);
-    setTimeout(function () { spawn(false); }, 180);
-    if (Math.random() < 0.4) setTimeout(function () { spawn(false); }, 360);
-  }, 2600);
+  // 屏幕尺寸变化时更新宽度
+  window.addEventListener('resize', function () { W = window.innerWidth; });
 
   // 点按屏幕：在该位置附近加一批祝福
   function burst(e) {
